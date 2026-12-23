@@ -1,3 +1,6 @@
+import ContentScopeSelector from "@/components/shared/ContentScopeSelector";
+import type { ScopeFields } from "@/lib/contentScope";
+import { toast as scopeToast } from "sonner";
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
 import {
@@ -22,6 +25,7 @@ import {
 import { toast } from "@/hooks/use-toast";
 
 export interface TrilhaData {
+  scope?: ScopeFields | null;
   title: string;
   description: string;
   category: string;
@@ -45,6 +49,7 @@ const categories = [
 ];
 
 const AddTrilhaModal = ({ open, onOpenChange, onAdd }: AddTrilhaModalProps) => {
+  const [publicationScope, setPublicationScope] = useState<ScopeFields | null>(null);
   const [formData, setFormData] = useState<TrilhaData>({
     title: "",
     description: "",
@@ -55,6 +60,7 @@ const AddTrilhaModal = ({ open, onOpenChange, onAdd }: AddTrilhaModalProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!publicationScope) { scopeToast.error("Selecione o alcance completo da publicação."); return; }
     
     if (!formData.title.trim()) {
       toast({
@@ -65,7 +71,7 @@ const AddTrilhaModal = ({ open, onOpenChange, onAdd }: AddTrilhaModalProps) => {
       return;
     }
 
-    const success = await onAdd(formData);
+    const success = await onAdd({ ...formData, scope: publicationScope });
     if (success) {
       setFormData({
         title: "",
@@ -80,7 +86,7 @@ const AddTrilhaModal = ({ open, onOpenChange, onAdd }: AddTrilhaModalProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-primary" />
@@ -164,6 +170,8 @@ const AddTrilhaModal = ({ open, onOpenChange, onAdd }: AddTrilhaModalProps) => {
               />
             </div>
           </div>
+
+          <ContentScopeSelector onChange={setPublicationScope} />
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

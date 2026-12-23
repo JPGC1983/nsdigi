@@ -1,3 +1,6 @@
+import ContentScopeSelector from "@/components/shared/ContentScopeSelector";
+import type { ScopeFields } from "@/lib/contentScope";
+import { toast as scopeToast } from "sonner";
 import { useState, useRef } from "react";
 import { 
   FolderOpen, 
@@ -40,6 +43,7 @@ interface AddMaterialModalProps {
 }
 
 export interface MaterialData {
+  scope?: ScopeFields | null;
   title: string;
   description: string;
   type: "video" | "manual" | "faq" | "template" | "legislacao";
@@ -74,6 +78,7 @@ const categories = MATERIAL_CATEGORIES.map((c) => ({ value: c, label: c }));
 const acceptedFormats = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.mp4,.mp3,.zip";
 
 const AddMaterialModal = ({ open, onOpenChange, onAdd }: AddMaterialModalProps) => {
+  const [publicationScope, setPublicationScope] = useState<ScopeFields | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState<MaterialData>({
     title: "",
@@ -89,6 +94,7 @@ const AddMaterialModal = ({ open, onOpenChange, onAdd }: AddMaterialModalProps) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!publicationScope) { scopeToast.error("Selecione o alcance completo da publicação."); return; }
     
     if (!formData.title.trim()) {
       toast.error("Informe o título do material");
@@ -106,7 +112,7 @@ const AddMaterialModal = ({ open, onOpenChange, onAdd }: AddMaterialModalProps) 
     }
 
     setIsSaving(true);
-    const ok = await onAdd?.(formData);
+    const ok = await onAdd?.({ ...formData, scope: publicationScope });
     setIsSaving(false);
     if (ok === false) return;
     resetForm();
@@ -175,7 +181,7 @@ const AddMaterialModal = ({ open, onOpenChange, onAdd }: AddMaterialModalProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[560px]">
+      <DialogContent className="sm:max-w-[560px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -373,6 +379,8 @@ const AddMaterialModal = ({ open, onOpenChange, onAdd }: AddMaterialModalProps) 
               className="mt-1.5 resize-none"
             />
           </div>
+
+          <ContentScopeSelector onChange={setPublicationScope} />
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button 

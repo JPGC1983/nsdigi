@@ -6,3 +6,6 @@
 - `review_registration` also upserts `user_territory_profiles` (never downgrading); territorial RLS (`user_reaches_content`, `user_can_manage_content`, `check_territory_access`) reads that table. Why: keeps one territorial source for content policies while roles carry `nmsd_id`/`municipio_id`.
 - Non-active users are denied by `is_active_user(auth.uid())` in content-scope functions and participation INSERT policies; the UI shows `RegistrationStatusScreen` from `MainLayout`. New participation policies must include the same check.
 - Pages render inside `MainLayout` (sidebar `FloatingSidebar`, `AppFooter`); the old `Sidebar.tsx` is unused. Why: earlier edits went to the wrong sidebar.
+
+- Publication forms share ContentScopeSelector and pass explicit scope to write hooks; incomplete territories block submission and database policies remain authoritative. Why: one consistent selector prevents accidental statewide publication.
+- Dashboard professional totals use the territorial count RPC; admins retain statewide totals without a territory link. Why: aggregate metrics must follow the same hierarchy as visible content.

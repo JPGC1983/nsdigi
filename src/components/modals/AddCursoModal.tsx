@@ -1,3 +1,6 @@
+import ContentScopeSelector from "@/components/shared/ContentScopeSelector";
+import type { ScopeFields } from "@/lib/contentScope";
+import { toast as scopeToast } from "sonner";
 import { useState } from "react";
 import { GraduationCap, ExternalLink } from "lucide-react";
 import {
@@ -28,6 +31,7 @@ interface AddCursoModalProps {
 }
 
 export interface CursoData {
+  scope?: ScopeFields | null;
   title: string;
   description: string;
   category: string;
@@ -47,6 +51,7 @@ const categories = [
 ];
 
 const AddCursoModal = ({ open, onOpenChange, onAdd }: AddCursoModalProps) => {
+  const [publicationScope, setPublicationScope] = useState<ScopeFields | null>(null);
   const [formData, setFormData] = useState<CursoData>({
     title: "",
     description: "",
@@ -59,13 +64,14 @@ const AddCursoModal = ({ open, onOpenChange, onAdd }: AddCursoModalProps) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!publicationScope) { scopeToast.error("Selecione o alcance completo da publicação."); return; }
     
     if (!formData.title || !formData.category) {
       toast.error("Preencha os campos obrigatórios");
       return;
     }
 
-    const success = await onAdd?.(formData);
+    const success = await onAdd?.({ ...formData, scope: publicationScope });
     if (success) {
       setFormData({
         title: "",
@@ -82,7 +88,7 @@ const AddCursoModal = ({ open, onOpenChange, onAdd }: AddCursoModalProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -194,6 +200,8 @@ const AddCursoModal = ({ open, onOpenChange, onAdd }: AddCursoModalProps) => {
               />
             </div>
           </div>
+          <ContentScopeSelector onChange={setPublicationScope} />
+
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar

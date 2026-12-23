@@ -2,6 +2,10 @@
 
 - [x] Prompt 1 — Correções imediatas
 - [x] Prompt 2 — Cadastro, perfis e permissões (ampliando os perfis existentes)
+- [ ] Continuação — alcance e contagem territorial
+  - [ ] Escolha de alcance nos formulários de publicação
+  - [ ] Contagem de profissionais limitada ao território, com visão total para Super Administrador
+  - [ ] Testes e conferência autenticada
 - [ ] Revisão sistemática de navegação e funcionalidades (out/2026)
   - [x] Menu lateral: fechado no celular, recolher no computador sem espaço vazio
   - [x] Cabeçalho: itens sem ação, página 404 em português, voltar ao topo ao trocar de página

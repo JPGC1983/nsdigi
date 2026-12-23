@@ -54,6 +54,7 @@ export const useMaterials = () => {
 
   const addMaterial = async (data: MaterialData): Promise<boolean> => {
     if (!user) return false;
+    const scope = getScopeFields(data.scope);
     let file_path: string | null = null;
     if (data.file) {
       const ext = data.file.name.split(".").pop() || "bin";
@@ -76,7 +77,7 @@ export const useMaterials = () => {
       file_size: data.file?.size ?? null,
       file_type: data.file?.type || null,
       created_by: user.id,
-      ...getScopeFields(),
+      ...scope,
     });
     if (error) {
       if (file_path) await supabase.storage.from(BUCKET).remove([file_path]);

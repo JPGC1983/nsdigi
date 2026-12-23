@@ -1,3 +1,6 @@
+import ContentScopeSelector from "@/components/shared/ContentScopeSelector";
+import type { ScopeFields } from "@/lib/contentScope";
+import { toast as scopeToast } from "sonner";
 import { useState, useRef } from "react";
 import {
   Dialog,
@@ -19,6 +22,7 @@ import {
 import { FileText, Loader2, Upload, X, File } from "lucide-react";
 
 export interface DocumentData {
+  scope?: ScopeFields | null;
   name: string;
   description: string;
   category: string;
@@ -53,6 +57,7 @@ const AddDocumentoModal = ({
   onOpenChange,
   onAdd,
 }: AddDocumentoModalProps) => {
+  const [publicationScope, setPublicationScope] = useState<ScopeFields | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -79,6 +84,7 @@ const AddDocumentoModal = ({
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
+    if (!publicationScope) { scopeToast.error("Selecione o alcance completo da publicação."); return; }
     e.stopPropagation();
     if (e.type === "dragenter" || e.type === "dragover") {
       setDragActive(true);
@@ -123,6 +129,7 @@ const AddDocumentoModal = ({
         description: formData.description,
         category: formData.category,
         file: selectedFile,
+        scope: publicationScope,
       });
       // Reset form
       setFormData({ name: "", description: "", category: "outros" });
@@ -143,7 +150,7 @@ const AddDocumentoModal = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
@@ -261,6 +268,8 @@ const AddDocumentoModal = ({
               className="min-h-[60px]"
             />
           </div>
+
+          <ContentScopeSelector onChange={setPublicationScope} />
 
           <div className="flex justify-end gap-3 pt-4">
             <Button

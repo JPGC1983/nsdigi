@@ -32,8 +32,10 @@ export const defaultScopeFor = (roles: AppRole[], territory: TerritoryLike | nul
     case "estado_nsdigi":
       return global;
     case "grs":
+      if (!territory.urs) return null;
       return { escopo: "regional", urs: territory.urs ?? null, microregiao: null, municipio_id: null };
     case "nsd_microrregional":
+      if (!territory.urs || !territory.microregiao) return null;
       return {
         escopo: "microrregional",
         urs: territory.urs ?? null,
@@ -41,6 +43,7 @@ export const defaultScopeFor = (roles: AppRole[], territory: TerritoryLike | nul
         municipio_id: null,
       };
     case "municipal":
+      if (!territory.urs || !territory.microregiao || !territory.municipio_id) return null;
       return {
         escopo: "municipal",
         urs: territory.urs ?? null,
@@ -57,4 +60,11 @@ export const SCOPE_LABELS: Record<ContentScope, string> = {
   regional: "Regional (URS)",
   microrregional: "Microrregional (NMSD)",
   municipal: "Municipal",
+};
+
+export const allowedScopesFor = (roles: AppRole[], territory: TerritoryLike | null | undefined): ContentScope[] => {
+  const initial = defaultScopeFor(roles, territory);
+  if (!initial) return [];
+  const scopes: ContentScope[] = ["global", "regional", "microrregional", "municipal"];
+  return scopes.slice(scopes.indexOf(initial.escopo));
 };

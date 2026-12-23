@@ -1,3 +1,6 @@
+import ContentScopeSelector from "@/components/shared/ContentScopeSelector";
+import type { ScopeFields } from "@/lib/contentScope";
+import { toast as scopeToast } from "sonner";
 import { useState } from "react";
 import {
   Dialog,
@@ -19,6 +22,7 @@ import {
 import { Calendar, Loader2 } from "lucide-react";
 
 export interface CibMeetingData {
+  scope?: ScopeFields | null;
   meeting_date: string;
   themes: string;
   deliberations: string;
@@ -39,6 +43,7 @@ const AddCibMeetingModal = ({
   onOpenChange,
   onAdd,
 }: AddCibMeetingModalProps) => {
+  const [publicationScope, setPublicationScope] = useState<ScopeFields | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<CibMeetingData>({
     meeting_date: "",
@@ -52,9 +57,10 @@ const AddCibMeetingModal = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!publicationScope) { scopeToast.error("Selecione o alcance completo da publicação."); return; }
     setIsSubmitting(true);
     try {
-      await onAdd(formData);
+      await onAdd({ ...formData, scope: publicationScope });
       setFormData({
         meeting_date: "",
         themes: "",
@@ -182,6 +188,8 @@ const AddCibMeetingModal = ({
               className="min-h-[60px]"
             />
           </div>
+
+          <ContentScopeSelector onChange={setPublicationScope} />
 
           <div className="flex justify-end gap-3 pt-4">
             <Button

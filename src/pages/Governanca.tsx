@@ -186,7 +186,7 @@ const Governanca = () => {
         participants: data.participants || null,
         notes: data.notes || null,
         created_by: user?.id,
-        ...getScopeFields(),
+        ...getScopeFields(data.scope),
       })
       .select()
       .single();
@@ -247,6 +247,7 @@ const Governanca = () => {
       categoria: data.category,
       email: data.email,
       telefone: data.phone,
+      scope: data.scope,
     });
 
   const handleAddReuniao = (data: ReuniaoData) =>
@@ -257,6 +258,7 @@ const Governanca = () => {
       formato: data.type,
       local: data.location,
       descricao: data.description,
+      scope: data.scope,
     });
 
   const handleAddDocumento = async (data: DocumentData) => {
@@ -289,7 +291,7 @@ const Governanca = () => {
         file_size: data.file.size,
         category: data.category,
         uploaded_by: user?.id,
-        ...getScopeFields(),
+        ...getScopeFields(data.scope),
       })
       .select()
       .single();

@@ -1,3 +1,4 @@
+import type { ScopeFields } from "@/lib/contentScope";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -69,6 +70,7 @@ export const useColegiado = () => {
   }, [load]);
 
   const addMember = async (data: {
+    scope?: ScopeFields | null;
     nome: string;
     funcao: string;
     municipio?: string;
@@ -85,7 +87,7 @@ export const useColegiado = () => {
       email: data.email || null,
       telefone: data.telefone || null,
       created_by: user.id,
-      ...getScopeFields(),
+      ...getScopeFields(data.scope),
     });
     if (error) {
       toast.error(
@@ -101,6 +103,7 @@ export const useColegiado = () => {
   };
 
   const addMeeting = async (data: {
+    scope?: ScopeFields | null;
     titulo: string;
     data_reuniao: string;
     horario?: string;
@@ -117,7 +120,7 @@ export const useColegiado = () => {
       local: data.local || null,
       descricao: data.descricao || null,
       created_by: user.id,
-      ...getScopeFields(),
+      ...getScopeFields(data.scope),
     });
     if (error) {
       toast.error(

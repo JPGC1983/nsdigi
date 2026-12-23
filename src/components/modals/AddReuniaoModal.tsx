@@ -1,3 +1,6 @@
+import ContentScopeSelector from "@/components/shared/ContentScopeSelector";
+import type { ScopeFields } from "@/lib/contentScope";
+import { toast as scopeToast } from "sonner";
 import { useState } from "react";
 import { Calendar } from "lucide-react";
 import {
@@ -28,6 +31,7 @@ interface AddReuniaoModalProps {
 }
 
 export interface ReuniaoData {
+  scope?: ScopeFields | null;
   title: string;
   date: string;
   time: string;
@@ -37,6 +41,7 @@ export interface ReuniaoData {
 }
 
 const AddReuniaoModal = ({ open, onOpenChange, onAdd }: AddReuniaoModalProps) => {
+  const [publicationScope, setPublicationScope] = useState<ScopeFields | null>(null);
   const [formData, setFormData] = useState<ReuniaoData>({
     title: "",
     date: "",
@@ -50,6 +55,7 @@ const AddReuniaoModal = ({ open, onOpenChange, onAdd }: AddReuniaoModalProps) =>
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!publicationScope) { scopeToast.error("Selecione o alcance completo da publicação."); return; }
     
     if (!formData.title || !formData.date || !formData.time) {
       toast.error("Preencha os campos obrigatórios");
@@ -57,7 +63,7 @@ const AddReuniaoModal = ({ open, onOpenChange, onAdd }: AddReuniaoModalProps) =>
     }
 
     setIsSaving(true);
-    const ok = await onAdd?.(formData);
+    const ok = await onAdd?.({ ...formData, scope: publicationScope });
     setIsSaving(false);
     if (ok === false) return;
     setFormData({
@@ -73,7 +79,7 @@ const AddReuniaoModal = ({ open, onOpenChange, onAdd }: AddReuniaoModalProps) =>
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -154,6 +160,8 @@ const AddReuniaoModal = ({ open, onOpenChange, onAdd }: AddReuniaoModalProps) =>
               />
             </div>
           </div>
+          <ContentScopeSelector onChange={setPublicationScope} />
+
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar

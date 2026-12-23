@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { defaultScopeFor } from "./contentScope";
+import { defaultScopeFor, allowedScopesFor } from "./contentScope";
 
 describe("defaultScopeFor", () => {
   it("admin publica para todo o estado", () => {
@@ -30,5 +30,27 @@ describe("defaultScopeFor", () => {
   it("não admin sem território não pode publicar", () => {
     expect(defaultScopeFor(["coordenador"], null)).toBeNull();
     expect(defaultScopeFor(["moderador"], { perfil_territorio: null })).toBeNull();
+  });
+
+  it("Super Administrador sem vínculo pode escolher qualquer alcance", () => {
+    expect(allowedScopesFor(["admin"], null)).toEqual(["global", "regional", "microrregional", "municipal"]);
+  });
+
+  it("regional só pode escolher regional e territórios descendentes", () => {
+    expect(allowedScopesFor(["coordenador"], { perfil_territorio: "grs", urs: "Uberaba" })).toEqual(["regional", "microrregional", "municipal"]);
+  });
+
+  it("NMSD não pode escolher alcance estadual ou regional", () => {
+    expect(allowedScopesFor(["coordenador"], { perfil_territorio: "nsd_microrregional", urs: "Montes Claros", microregiao: "BOCAIÚVA" })).toEqual(["microrregional", "municipal"]);
+  });
+
+  it("municipal só pode escolher alcance municipal", () => {
+    expect(allowedScopesFor(["moderador"], { perfil_territorio: "municipal", urs: "U", microregiao: "M", municipio_id: "m1" })).toEqual(["municipal"]);
+  });
+
+  it("territórios incompletos não geram alcance válido", () => {
+    expect(defaultScopeFor(["coordenador"], { perfil_territorio: "grs" })).toBeNull();
+    expect(defaultScopeFor(["coordenador"], { perfil_territorio: "nsd_microrregional", urs: "U" })).toBeNull();
+    expect(defaultScopeFor(["moderador"], { perfil_territorio: "municipal", urs: "U", microregiao: "M" })).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import type { ScopeFields } from "@/lib/contentScope";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./useAuth";
@@ -30,6 +31,7 @@ export interface Trail {
 }
 
 export interface CourseFormData {
+  scope?: ScopeFields | null;
   title: string;
   description: string;
   category: string;
@@ -40,6 +42,7 @@ export interface CourseFormData {
 }
 
 export interface TrailFormData {
+  scope?: ScopeFields | null;
   title: string;
   description: string;
   totalHours: number;
@@ -166,7 +169,7 @@ export const useEducacao = () => {
         format: formData.format,
         url: formData.url || null,
         created_by: user.id,
-        ...getScopeFields(),
+        ...getScopeFields(formData.scope),
       });
 
       if (error) {
@@ -205,7 +208,7 @@ export const useEducacao = () => {
         description: formData.description || null,
         total_hours: formData.totalHours,
         created_by: user.id,
-        ...getScopeFields(),
+        ...getScopeFields(formData.scope),
       });
 
       if (error) {
